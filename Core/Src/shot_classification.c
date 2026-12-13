@@ -14,7 +14,7 @@
 
 
 // Shot classification timing
-#define SHOT_CONFIRMATION_MS    1000U
+#define SHOT_CONFIRMATION_MS     800U
 #define SHOT_COOLDOWN_MS         350U
 
 
@@ -43,7 +43,6 @@ typedef struct {
 
 } ShotClassificationContext;
 
-
 // Shared classification context
 static ShotClassificationContext shot_ctx = {
     .state = SHOT_STATE_IDLE,
@@ -53,6 +52,8 @@ static ShotClassificationContext shot_ctx = {
     .make_uncertain = 0
 };
 
+static void Shot_Start_Cooldown(uint32_t now);
+static ShotResult Shot_Finalize(ShotResult result, uint32_t now);
 
 // Reset all shot classification state
 void Shot_Classification_Reset(void)
@@ -75,7 +76,7 @@ void Clear_Interrupts(void)
 {
     Make_Detect_Update();
 
-    Impact_Detection();
+    Impact_Detect_Update();
 }
 
 
@@ -91,8 +92,7 @@ static void Shot_Start_Cooldown(uint32_t now)
 
 
 // Finalize the current shot and start cooldown
-static ShotResult Shot_Finalize(ShotResult result,
-                                uint32_t now)
+static ShotResult Shot_Finalize(ShotResult result, uint32_t now)
 {
     shot_ctx.last_result = result;
 
@@ -108,7 +108,7 @@ ShotResult Shot_Classification_Update(void)
     // Always process both sensors, even during cooldown
     MakeResult make = Make_Detect_Update();
 
-    ImpactResult impact = Impact_Detection();
+    ImpactResult impact = Impact_Detect_Update();
 
     uint32_t now = HAL_GetTick();
 
@@ -239,25 +239,4 @@ ShotResult Score_Tracker_Update(ShotScore *shot_score)
     }
 
     return result;
-}
-
-
-// Return the most recent finalized shot
-ShotResult Get_Last_Shot_Result(void)
-{
-    return shot_ctx.last_result;
-}
-
-
-// Check whether a potential shot is being classified
-uint8_t Shot_Classification_Is_Pending(void)
-{
-    return shot_ctx.state == SHOT_STATE_PENDING;
-}
-
-
-// Check whether the classifier is ready for another shot
-uint8_t Shot_Classification_Is_Ready(void)
-{
-    return shot_ctx.state == SHOT_STATE_IDLE;
 }

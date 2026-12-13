@@ -21,6 +21,6 @@ HAL_StatusTypeDef Impact_Detect_Init(void);
 void Impact_Detect_EXTI_Callback(uint16_t GPIO_Pin);
 
 // Check for a new impact
-ImpactResult Impact_Detection(void);
+ImpactResult Impact_Detect_Update(void);
 
 #endif

@@ -10,18 +10,19 @@
 #include "shot_classification.h"
 #include "main.h"
 
-
 // Menu configuration
 #define MENU_TIMEOUT_MS       3000U
-
 #define MENU_BRIGHTNESS       50U
 
+static GameMode Next_Game_Mode(GameMode current_mode);
+static void Display_Selected_Mode(GameMode selected_game);
+static void Manager_Enter_Menu(ManagerContext *ctx);
+static void Manager_Start_Game(ManagerContext *ctx);
+static void Manager_Update_Menu(ManagerContext *ctx, uint8_t button_pressed);
 
 /* ==================================================
  * Menu helpers
  * ================================================== */
-
-
 // Return the next selectable game mode
 static GameMode Next_Game_Mode(GameMode current_mode)
 {
@@ -114,7 +115,7 @@ static void Manager_Start_Game(ManagerContext *ctx)
 
             // Reset the Shoot Around context
             ctx->shoot_around_context =
-                (GameContext){0};
+                (ShootAroundContext){0};
 
             ctx->shoot_around_context.state =
                 STATE_GAME_START;
@@ -167,11 +168,8 @@ static void Manager_Start_Game(ManagerContext *ctx)
 /* ==================================================
  * Menu update
  * ================================================== */
-
-
 // Handle game selection and automatic game entry
-static void Manager_Update_Menu(ManagerContext *ctx,
-                                uint8_t button_pressed)
+static void Manager_Update_Menu(ManagerContext *ctx, uint8_t button_pressed)
 {
     // Service sensor interrupts while gameplay
     // is inactive
@@ -180,8 +178,7 @@ static void Manager_Update_Menu(ManagerContext *ctx,
     // Cycle to the next selectable game
     if(button_pressed){
 
-        ctx->selected_game =
-            Next_Game_Mode(ctx->selected_game);
+        ctx->selected_game = Next_Game_Mode(ctx->selected_game);
 
         // Start the new menu animation
         Display_Selected_Mode(ctx->selected_game);
@@ -214,8 +211,6 @@ static void Manager_Update_Menu(ManagerContext *ctx,
 /* ==================================================
  * Public manager functions
  * ================================================== */
-
-
 // Initialize the game manager
 void Manager_Init(ManagerContext *ctx)
 {
@@ -261,9 +256,7 @@ void Manager_Update(ManagerContext *ctx)
         case SHOOT_AROUND:
 
             // Update only the active game
-            Shoot_Around_Mode(
-                &ctx->shoot_around_context
-            );
+            Shoot_Around_Mode(&ctx->shoot_around_context);
 
             // Check whether the active game finished
             if(ctx->shoot_around_context.game_complete){
@@ -276,9 +269,7 @@ void Manager_Update(ManagerContext *ctx)
 
         case PIG:
 
-            Pig_Mode(
-                &ctx->pig_context
-            );
+            Pig_Mode(&ctx->pig_context);
 
             if(ctx->pig_context.game_complete){
 
@@ -290,9 +281,7 @@ void Manager_Update(ManagerContext *ctx)
 
         case CHALLENGE:
 
-            Challange_Mode(
-                &ctx->challenge_context
-            );
+            Challange_Mode(&ctx->challenge_context);
 
             if(ctx->challenge_context.game_complete){
 

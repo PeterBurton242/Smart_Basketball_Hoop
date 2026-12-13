@@ -13,6 +13,7 @@ static volatile uint8_t impact_pending = 0;
 static uint8_t retry_pending = 0;
 static uint32_t last_error_time = 0;
 
+static uint8_t Impact_Consume_Pending(void);
 
 // Atomically read and clear the pending interrupt
 static uint8_t Impact_Consume_Pending(void)
@@ -56,7 +57,7 @@ HAL_StatusTypeDef Impact_Detect_Init(void)
 
 
 // Check for a new impact
-ImpactResult Impact_Detection(void)
+ImpactResult Impact_Detect_Update(void)
 {
     uint32_t now = HAL_GetTick();
 
@@ -79,8 +80,7 @@ ImpactResult Impact_Detection(void)
     // Read and acknowledge the sensor interrupt
     uint8_t impact = 0;
 
-    HAL_StatusTypeDef status =
-        LIS3DH_ReadImpact(&impact);
+    HAL_StatusTypeDef status = LIS3DH_ReadImpact(&impact);
 
     // Recover from a failed I2C transaction
     if(status != HAL_OK){

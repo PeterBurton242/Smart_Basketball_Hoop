@@ -19,10 +19,8 @@
 #define CHALLENGE_FINAL_GRID_MS    1000U
 #define CHALLENGE_FINAL_SCORE_MS   2000U
 
-
 // Display configuration
 #define GAME_BRIGHTNESS            50U
-
 
 // Challenge mode configuration
 #define CHALLENGE_ROWS             5U
@@ -34,11 +32,16 @@
 #define CHALLENGE_X_OFFSET         7U
 
 
+static uint8_t Game_Display_Is_Complete(void);
+static uint8_t Game_Arm_Sensors(uint32_t *timer_start);
+static const char *Get_Pig_Score(uint8_t letters);
+static void Display_Pig_Score(PigContext *ctx);
+static void Pig_Process_Shot(PigContext *ctx, ShotResult result);
+static void Display_Challenge_Mode_Box(void);
+static void Update_Challenge_Pixel(uint8_t shot_number, ShotResult result);
 /* ==================================================
  * Shared game helpers
  * ================================================== */
-
-
 // Check whether the current display update is complete
 static uint8_t Game_Display_Is_Complete(void)
 {
@@ -50,7 +53,7 @@ static uint8_t Game_Display_Is_Complete(void)
 static uint8_t Game_Arm_Sensors(uint32_t *timer_start)
 {
     MakeResult make = Make_Detect_Update();
-    ImpactResult impact = Impact_Detection();
+    ImpactResult impact = Impact_Detect_Update();
     uint32_t now = HAL_GetTick();
 
     // Restart timer whenever sensor activity is detected
@@ -73,9 +76,7 @@ static uint8_t Game_Arm_Sensors(uint32_t *timer_start)
 /* ==================================================
  * Shoot Around mode
  * ================================================== */
-
-
-void Shoot_Around_Mode(GameContext *ctx)
+void Shoot_Around_Mode(ShootAroundContext *ctx)
 {
     switch(ctx->state){
 
@@ -100,8 +101,7 @@ void Shoot_Around_Mode(GameContext *ctx)
 
         case STATE_PLAYER_TURN:
 
-            // Update the display only when a shot
-            // has been finalized
+            // Update the display only when a shot has been finalized
             if(Score_Tracker_Update(&ctx->shot_score) != SHOT_NONE){
                 Matrix_Display_Score(ctx->shot_score.makes, ctx->shot_score.attempts);
             }
@@ -125,8 +125,6 @@ void Shoot_Around_Mode(GameContext *ctx)
 /* ==================================================
  * PIG mode helpers
  * ================================================== */
-
-
 // Convert the letter count into a displayed PIG score
 static const char *Get_Pig_Score(uint8_t letters)
 {
@@ -206,8 +204,6 @@ static void Pig_Process_Shot(PigContext *ctx, ShotResult result)
 /* ==================================================
  * PIG mode
  * ================================================== */
-
-
 void Pig_Mode(PigContext *ctx)
 {
     switch(ctx->state){
@@ -327,8 +323,6 @@ void Pig_Mode(PigContext *ctx)
 /* ==================================================
  * Challenge mode helpers
  * ================================================== */
-
-
 // Display the initial 5x5 challenge grid
 static void Display_Challenge_Mode_Box(void)
 {
@@ -362,7 +356,6 @@ static void Display_Challenge_Mode_Box(void)
     WS2812_Show();
 }
 
-
 // Update an individual challenge shot indicator
 static void Update_Challenge_Pixel(uint8_t shot_number, ShotResult result)
 {
@@ -392,8 +385,6 @@ static void Update_Challenge_Pixel(uint8_t shot_number, ShotResult result)
 /* ==================================================
  * Challenge mode
  * ================================================== */
-
-
 void Challange_Mode(ChallengeContext *ctx)
 {
     switch(ctx->state){

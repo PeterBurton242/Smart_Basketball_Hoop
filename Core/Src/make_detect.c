@@ -4,17 +4,17 @@
 
 // Sensor configuration
 #define MAKE_ADDR                     0x52U
-#define MAKE_THRESHOLD_MM             224U
-#define MAKE_UPPER_THRESHOLD_MM       500U
+#define MAKE_THRESHOLD_MM             224U	// Distance to Rim - Radius of Ball
+#define MAKE_UPPER_THRESHOLD_MM       500U	// Used for setting upper-threshold but code only uses the lower threshold
 
-#define MAKE_DISTANCE_MODE            1U
-#define MAKE_TIMING_BUDGET_MS         20U
-#define MAKE_MEASUREMENT_PERIOD_MS    25U
+#define MAKE_DISTANCE_MODE            2U	// Long Distance mode (to avoid aliasing around 2.3 m)
+#define MAKE_TIMING_BUDGET_MS         33U	// Recommend default for and distance mode
+#define MAKE_MEASUREMENT_PERIOD_MS    40U	// Recommend default (25 Hz)
 
 // Interrupt configuration
 #define MAKE_INTERRUPT_PIN            GPIO_PIN_2
-#define MAKE_INTERRUPT_POLARITY       0U
-#define MAKE_THRESHOLD_WINDOW         0U
+#define MAKE_INTERRUPT_POLARITY       0U	// Active Low
+#define MAKE_THRESHOLD_WINDOW         0U	// Below lower threshold
 #define MAKE_INTERRUPT_NO_TARGET      0U
 
 // Sensor timing and validation
@@ -36,6 +36,9 @@ static uint32_t last_error_time = 0;
 static uint8_t ack_pending = 0;
 static MakeResult pending_result = MAKE_NO;
 
+static uint8_t Make_Consume_Pending(void);
+static int Make_Wait_For_Boot(void);
+static void Make_Schedule_Retry(void);
 
 // Atomically read and clear the pending interrupt
 static uint8_t Make_Consume_Pending(void)
@@ -63,17 +66,13 @@ static int Make_Wait_For_Boot(void)
 
     while(!boot_state){
 
-        int status = VL53L1X_BootState(
-            MAKE_ADDR,
-            &boot_state
-        );
+        int status = VL53L1X_BootState(MAKE_ADDR, &boot_state);
 
         if(status != 0){
             return status;
         }
 
-        if((HAL_GetTick() - start) >=
-           MAKE_BOOT_TIMEOUT_MS){
+        if((HAL_GetTick() - start) >= MAKE_BOOT_TIMEOUT_MS){
 
             return -1;
         }
@@ -127,40 +126,28 @@ int Make_Detect_Init(void)
     }
 
     // Configure short distance mode
-    status = VL53L1X_SetDistanceMode(
-        MAKE_ADDR,
-        MAKE_DISTANCE_MODE
-    );
+    status = VL53L1X_SetDistanceMode(MAKE_ADDR, MAKE_DISTANCE_MODE);
 
     if(status != 0){
         return status;
     }
 
     // Configure measurement timing budget
-    status = VL53L1X_SetTimingBudgetInMs(
-        MAKE_ADDR,
-        MAKE_TIMING_BUDGET_MS
-    );
+    status = VL53L1X_SetTimingBudgetInMs(MAKE_ADDR, MAKE_TIMING_BUDGET_MS);
 
     if(status != 0){
         return status;
     }
 
     // Configure measurement frequency
-    status = VL53L1X_SetInterMeasurementInMs(
-        MAKE_ADDR,
-        MAKE_MEASUREMENT_PERIOD_MS
-    );
+    status = VL53L1X_SetInterMeasurementInMs(MAKE_ADDR, MAKE_MEASUREMENT_PERIOD_MS);
 
     if(status != 0){
         return status;
     }
 
     // Configure active-low sensor interrupt
-    status = VL53L1X_SetInterruptPolarity(
-        MAKE_ADDR,
-        MAKE_INTERRUPT_POLARITY
-    );
+    status = VL53L1X_SetInterruptPolarity(MAKE_ADDR, MAKE_INTERRUPT_POLARITY);
 
     if(status != 0){
         return status;
@@ -218,8 +205,7 @@ MakeResult Make_Detect_Update(void)
     // Wait before retrying a failed transaction
     if(retry_pending){
 
-        if((now - last_error_time) <
-           MAKE_RETRY_INTERVAL_MS){
+        if((now - last_error_time) < MAKE_RETRY_INTERVAL_MS){
 
             return MAKE_UNDEF;
         }
@@ -236,10 +222,7 @@ MakeResult Make_Detect_Update(void)
 
         VL53L1X_Result_t measurement = {0};
 
-        int status = VL53L1X_GetResult(
-            MAKE_ADDR,
-            &measurement
-        );
+        int status = VL53L1X_GetResult(MAKE_ADDR, &measurement);
 
         if(status != 0){
 
@@ -291,11 +274,4 @@ MakeResult Make_Detect_Update(void)
     pending_result = MAKE_NO;
 
     return result;
-}
-
-
-// Return the most recent valid distance measurement
-uint16_t Make_Detect_Get_Distance(void)
-{
-    return make_distance_mm;
 }

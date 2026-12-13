@@ -29,8 +29,7 @@ void User_Button_EXTI_Callback(uint16_t GPIO_Pin)
     uint32_t now = HAL_GetTick();
 
     // Accept the press if the debounce interval has elapsed
-    if(first_press ||
-       (now - last_press_time) >= BUTTON_DEBOUNCE_MS){
+    if(first_press || (now - last_press_time) >= BUTTON_DEBOUNCE_MS){
 
         button_flag = 1;
 
@@ -40,19 +39,7 @@ void User_Button_EXTI_Callback(uint16_t GPIO_Pin)
     }
 }
 
-// Clear any pending button event
-void Clear_User_Button(void)
-{
-    button_flag = 0;
-}
-
-// Check whether a button event is pending
-uint8_t Get_User_Button_State(void)
-{
-    return button_flag;
-}
-
-// Read and clear a pending button event atomically
+// Atomically read and clear the pending interrupt
 uint8_t Consume_User_Button(void)
 {
     uint32_t primask = __get_PRIMASK();

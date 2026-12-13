@@ -4,6 +4,7 @@
 #include "stm32l4xx_hal.h"
 #include <stdint.h>
 
+// All addresses obtained from LIS3DH documentation
 // I2C device address
 #define LIS3DH_ADDR_7BIT       0x19U
 #define LIS3DH_ADDR            (LIS3DH_ADDR_7BIT << 1)
@@ -46,18 +47,14 @@
 HAL_StatusTypeDef LIS3DH_Init(void);
 
 // Register communication
-HAL_StatusTypeDef LIS3DH_WriteRegister(uint8_t reg,
-                                      uint8_t value);
+HAL_StatusTypeDef LIS3DH_WriteRegister(uint8_t reg, uint8_t value);
 
-HAL_StatusTypeDef LIS3DH_ReadRegister(uint8_t reg,
-                                     uint8_t *value);
+HAL_StatusTypeDef LIS3DH_ReadRegister(uint8_t reg, uint8_t *value);
 
 HAL_StatusTypeDef LIS3DH_ReadID(uint8_t *id);
 
 // Acceleration measurements
-HAL_StatusTypeDef LIS3DH_ReadAcceleration(float *x,
-                                         float *y,
-                                         float *z);
+HAL_StatusTypeDef LIS3DH_ReadAcceleration(float *x, float *y, float *z);
 
 HAL_StatusTypeDef LIS3DH_DataReady(uint8_t *ready);
 

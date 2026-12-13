@@ -3,11 +3,11 @@
 #include <string.h>
 
 // PWM configuration
-#define PWM_0               30U
-#define PWM_1               60U
+#define PWM_0               30U	// 0.3 * 1.25 us = 375 ns
+#define PWM_1               60U	// 0.6 * 1.25 us = 750 ns
 
 #define BITS_PER_LED        24U
-#define BYTES_PER_LED       3U
+#define BYTES_PER_LED       3U	// 1-byte for Red Green and Blue values
 #define RESET_SLOTS         300U
 
 #define PWM_DATA_SIZE       (LED_COUNT * BITS_PER_LED)
@@ -28,6 +28,8 @@ static volatile uint8_t dma_error = 0;
 // Display update state
 static uint8_t frame_pending = 0;
 static uint32_t dma_start_time = 0;
+
+static void WS2812_Encode_Buffer(void);
 
 
 // Convert LED colors into PWM duty cycles
