@@ -14,7 +14,7 @@
 // Interrupt configuration
 #define MAKE_INTERRUPT_PIN            GPIO_PIN_2
 #define MAKE_INTERRUPT_POLARITY       0U	// Active Low
-#define MAKE_THRESHOLD_WINDOW         0U	// Below lower threshold
+#define MAKE_THRESHOLD_WINDOW         0U	// Below lower threshold configuration
 #define MAKE_INTERRUPT_NO_TARGET      0U
 
 // Sensor timing and validation
@@ -125,7 +125,7 @@ int Make_Detect_Init(void)
         return status;
     }
 
-    // Configure short distance mode
+    // Configure long distance mode
     status = VL53L1X_SetDistanceMode(MAKE_ADDR, MAKE_DISTANCE_MODE);
 
     if(status != 0){

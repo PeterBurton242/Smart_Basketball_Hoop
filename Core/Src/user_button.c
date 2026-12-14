@@ -1,10 +1,3 @@
-/*
- * user_button.c
- *
- *  Created on: Dec 7, 2026
- *      Author: peterburton
- */
-
 #include "main.h"
 #include "user_button.h"
 

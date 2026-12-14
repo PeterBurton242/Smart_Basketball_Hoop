@@ -129,16 +129,11 @@ static void Matrix_Draw_Character(char character,
     }
 
     // Search the font library
-    for(size_t i = 0;
-        i < sizeof(FONT_5x7) / sizeof(FONT_5x7[0]);
-        i++){
+    for(size_t i = 0; i < sizeof(FONT_5x7) / sizeof(FONT_5x7[0]); i++){
 
         if(FONT_5x7[i].character == character){
 
-            Matrix_DrawGlyph(FONT_5x7[i].glyph,
-                             start_x,
-                             TEXT_Y_OFFSET,
-                             red, green, blue);
+            Matrix_DrawGlyph(FONT_5x7[i].glyph, start_x, TEXT_Y_OFFSET, red, green, blue);
 
             return;
         }
@@ -160,14 +155,12 @@ uint16_t Matrix_Calculate_String_Width(const char *string)
     }
 
     // Prevent overflow of the uint16_t return value
-    if(length > (UINT16_MAX + CHARACTER_SPACING)
-                 / CHARACTER_WIDTH){
+    if(length > (UINT16_MAX + CHARACTER_SPACING) / CHARACTER_WIDTH){
 
         return UINT16_MAX;
     }
 
-    return (uint16_t)((length * CHARACTER_WIDTH)
-                      - CHARACTER_SPACING);
+    return (uint16_t)((length * CHARACTER_WIDTH) - CHARACTER_SPACING);
 }
 
 
@@ -194,9 +187,7 @@ void Matrix_Draw_String(const char *string,
         // Only draw characters visible on the matrix
         if(x > -GLYPH_WIDTH){
 
-            Matrix_Draw_Character(string[i],
-                                  x,
-                                  red, green, blue);
+            Matrix_Draw_Character(string[i], x, red, green, blue);
         }
 
         x += CHARACTER_WIDTH;
@@ -232,13 +223,9 @@ void Matrix_Write_String(const char *string,
     Matrix_Stop_Scroll();
 
     // Store a local copy of the message
-    snprintf(scroll_ctx.string,
-             sizeof(scroll_ctx.string),
-             "%s",
-             string);
+    snprintf(scroll_ctx.string, sizeof(scroll_ctx.string), "%s", string);
 
-    scroll_ctx.width =
-        Matrix_Calculate_String_Width(scroll_ctx.string);
+    scroll_ctx.width = Matrix_Calculate_String_Width(scroll_ctx.string);
 
     scroll_ctx.red = red;
     scroll_ctx.green = green;
@@ -249,9 +236,7 @@ void Matrix_Write_String(const char *string,
     // Display stationary text if it fits
     if(scroll_ctx.width <= MATRIX_WIDTH){
 
-        Matrix_Draw_String(scroll_ctx.string,
-                           0,
-                           red, green, blue);
+        Matrix_Draw_String(scroll_ctx.string, 0, red, green, blue);
 
         WS2812_Show();
 
@@ -264,9 +249,7 @@ void Matrix_Write_String(const char *string,
     scroll_ctx.active = 1;
 
     // Draw the first scrolling frame
-    Matrix_Draw_String(scroll_ctx.string,
-                       scroll_ctx.scroll_x,
-                       red, green, blue);
+    Matrix_Draw_String(scroll_ctx.string, scroll_ctx.scroll_x, red, green, blue);
 
     WS2812_Show();
 }
@@ -283,8 +266,7 @@ void Matrix_Update(void)
     uint32_t now = HAL_GetTick();
 
     // Check whether the next frame is due
-    if((now - scroll_ctx.last_update) <
-        SCROLL_REFRESH_RATE_MS){
+    if((now - scroll_ctx.last_update) < SCROLL_REFRESH_RATE_MS){
 
         return;
     }
@@ -302,8 +284,7 @@ void Matrix_Update(void)
     WS2812_Clear();
 
     // Check whether the entire string has exited
-    if(scroll_ctx.scroll_x <=
-       -(int32_t)scroll_ctx.width){
+    if(scroll_ctx.scroll_x <= -(int32_t)scroll_ctx.width){
 
         scroll_ctx.active = 0;
 
@@ -324,8 +305,7 @@ void Matrix_Update(void)
 
 
 // Display two scores side by side
-void Matrix_Display_Score(uint16_t score_1,
-                          uint16_t score_2)
+void Matrix_Display_Score(uint16_t score_1, uint16_t score_2)
 {
     // Prevent scrolling from overwriting the scoreboard
     Matrix_Stop_Scroll();
@@ -337,34 +317,16 @@ void Matrix_Display_Score(uint16_t score_1,
     char score1_string[3];
     char score2_string[3];
 
-    snprintf(score1_string,
-             sizeof(score1_string),
-             "%u",
-             (unsigned int)score_1);
-
-    snprintf(score2_string,
-             sizeof(score2_string),
-             "%u",
-             (unsigned int)score_2);
+    snprintf(score1_string, sizeof(score1_string), "%u", (unsigned int)score_1);
+    snprintf(score2_string, sizeof(score2_string), "%u", (unsigned int)score_2);
 
     WS2812_Clear();
 
     // First score in green
-    Matrix_Draw_String(score1_string,
-                       0,
-                       0, SCORE_BRIGHTNESS, 0);
+    Matrix_Draw_String(score1_string, 0, 0, SCORE_BRIGHTNESS, 0);
 
     // Second score in blue
-    Matrix_Draw_String(score2_string,
-                       SCORE_2_OFFSET,
-                       0, 0, SCORE_BRIGHTNESS);
+    Matrix_Draw_String(score2_string, SCORE_2_OFFSET, 0, 0, SCORE_BRIGHTNESS);
 
     WS2812_Show();
-}
-
-
-// Test the matrix display
-void Matrix_Test(void)
-{
-    Matrix_Write_String("HELLO", 50, 0, 0);
 }
